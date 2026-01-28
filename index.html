@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>โปรแกรมคลังคำศัพท์ของฉัน</title>
+    <style>
+        body { font-family: 'Kanit', sans-serif; display: flex; flex-direction: column; align-items: center; background-color: #f0f4f8; padding: 20px; }
+        .setup-section { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 20px; width: 100%; max-width: 400px; }
+        input { width: 90%; padding: 10px; margin: 5px 0; border: 1px solid #ddd; border-radius: 5px; }
+        
+        .card-section { text-align: center; }
+        .card { width: 300px; height: 180px; background: #007bff; color: white; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-size: 28px; cursor: pointer; box-shadow: 0 8px 15px rgba(0,0,0,0.2); transition: 0.3s; margin: 20px auto; }
+        .card.back { background: #28a745; }
+        
+        button { padding: 10px 20px; cursor: pointer; border: none; border-radius: 5px; color: white; font-weight: bold; transition: 0.2s; }
+        .btn-add { background: #17a2b8; width: 100%; margin-top: 10px; }
+        .btn-next { background: #6c757d; font-size: 18px; }
+        button:hover { opacity: 0.8; }
+    </style>
+</head>
+<body>
+
+    <div class="setup-section">
+        <h3>➕ เพิ่มคำศัพท์ใหม่</h3>
+        <input type="text" id="engInput" placeholder="คำศัพท์ภาษาอังกฤษ">
+        <input type="text" id="thInput" placeholder="คำแปลภาษาไทย">
+        <button class="btn-add" onclick="addWord()">เพิ่มเข้าคลัง</button>
+        <p id="countMsg">ในคลังมี: 0 คำ</p>
+    </div>
+
+    <div class="card-section">
+        <div class="card" id="flashcard" onclick="flipCard()">เพิ่มคำศัพท์ก่อนเริ่ม!</div>
+        <button class="btn-next" onclick="nextCard()">คำถัดไป ➔</button>
+    </div>
+
+    <script>
+        let words = []; // เริ่มต้นเป็นรายการว่าง
+        let currentIndex = 0;
+        let isEnglish = true;
+
+        const cardElement = document.getElementById('flashcard');
+        const countMsg = document.getElementById('countMsg');
+
+        // ฟังก์ชันเพิ่มคำศัพท์เข้า List
+        function addWord() {
+            const eng = document.getElementById('engInput').value;
+            const th = document.getElementById('thInput').value;
+
+            if (eng && th) {
+                words.push({ eng: eng, th: th });
+                document.getElementById('engInput').value = ''; // ล้างช่องกรอก
+                document.getElementById('thInput').value = '';
+                updateCount();
+                if (words.length === 1) showCard(); // แสดงคำแรกทันทีที่เพิ่ม
+            } else {
+                alert("กรุณากรอกให้ครบทั้งสองช่องครับ");
+            }
+        }
+
+        function updateCount() {
+            countMsg.innerText = `ในคลังมี: ${words.length} คำ`;
+        }
+
+        function showCard() {
+            if (words.length > 0) {
+                cardElement.innerText = isEnglish ? words[currentIndex].eng : words[currentIndex].th;
+                if (isEnglish) {
+                    cardElement.classList.remove('back');
+                } else {
+                    cardElement.classList.add('back');
+                }
+            }
+        }
+
+        function flipCard() {
+            if (words.length === 0) return;
+            isEnglish = !isEnglish;
+            showCard();
+        }
+
+        function nextCard() {
+            if (words.length === 0) return;
+            currentIndex = (currentIndex + 1) % words.length;
+            isEnglish = true;
+            showCard();
+        }
+    </script>
+</body>
+</html>
